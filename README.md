@@ -140,7 +140,7 @@ brew bundle --file=macos/Brewfile
 colima start
 ```
 
-This includes Docker/Colima, infrastructure CLIs, mobile tools, media/CAD utilities, and developer apps. It is optional and includes large installations. On Linux, use the distribution's Docker Engine setup and install project-specific SDKs/tooling as needed. This bootstrap does not reproduce Xcode, simulators, Android system images, signing certificates, or licensed applications; install those for the projects you work on. Android environment paths use the platform convention and respect an existing `ANDROID_HOME`/`JAVA_HOME`.
+This includes Docker/Colima, infrastructure CLIs, mobile tools, media/CAD utilities, developer apps, and a few chosen everyday apps (Affinity, Blip, Raycast, Shottr). It is optional and includes large installations. On Linux, use the distribution's Docker Engine setup and install project-specific SDKs/tooling as needed. This bootstrap does not reproduce Xcode, simulators, Android system images, signing certificates, or licensed applications; install those for the projects you work on. Android environment paths use the platform convention and respect an existing `ANDROID_HOME`/`JAVA_HOME`.
 
 ## Desktop AI and local integrations
 
