@@ -18,6 +18,8 @@ case "$action" in
     fi
     bash "$SCRIPT_DIR/bootstrap.sh" ${setup_args[@]+"${setup_args[@]}"}
     if [ "$extras" -eq 1 ]; then
+      resolve_mise_bin || { printf '%s\n' 'mise is not installed' >&2; exit 1; }
+      "$MISE_BIN" -C "$HOME" exec -- node "$SCRIPT_DIR/trust-brew.mjs"
       brew bundle install --no-upgrade --file="$DOTFILES_DIR/macos/Brewfile"
     fi
     ;;
