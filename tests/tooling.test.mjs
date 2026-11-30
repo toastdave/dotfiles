@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { managementTasks, pathIsInUse, executable } from '../scripts/lib/tooling.mjs';
 import { TOML } from '../scripts/lib/config.mjs';
+import { parseBrewfile, trustArguments } from '../scripts/lib/brew.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 test('native agents have a single declaration and Claude updates through mise', () => {
@@ -45,4 +46,13 @@ test('migration retains an executing version without confusing adjacent version 
   const path = '/home/dev/.local/share/mise/installs/npm-openai-codex/1.2.3';
   assert.equal(pathIsInUse(path, `${path}/lib/vendor/bin/codex\n/usr/bin/node`), true);
   assert.equal(pathIsInUse(path, `${path}4/lib/vendor/bin/codex\n/usr/bin/node`), false);
+});
+
+test('only declared third-party Homebrew entries are trusted, one entry at a time', () => {
+  const entries = parseBrewfile([
+    'tap "acme/tap"', 'brew "git"', 'brew "homebrew/core/curl"', 'brew "acme/tap/tool"',
+    'brew "acme/tap/tool"', 'cask "figma"', 'cask "acme/tap/app"', '# brew "other/tap/commented"',
+  ].join('\n'));
+  assert.deepEqual(trustArguments(entries), [['--formula', 'acme/tap/tool'], ['--cask', 'acme/tap/app']]);
+  assert.deepEqual(trustArguments(parseBrewfile('brew "git"\ncask "figma"\n')), []);
 });
