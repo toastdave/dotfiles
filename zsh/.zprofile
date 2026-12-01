@@ -12,3 +12,6 @@ export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
 if command -v mise >/dev/null 2>&1; then
   eval "$(mise activate zsh --shims)"
 fi
+
+# OrbStack (Mac Docker runtime): its CLI tools and completions; a no-op where it is not installed.
+source ~/.orbstack/shell/init.zsh 2>/dev/null || :
