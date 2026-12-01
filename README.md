@@ -137,10 +137,10 @@ The audited native developer extras are captured in `macos/Brewfile`:
 
 ```sh
 brew bundle --file=macos/Brewfile
-colima start
+open -a OrbStack   # Docker runtime; once, then it starts at login
 ```
 
-This includes Docker/Colima, infrastructure CLIs, mobile tools, media/CAD utilities, developer apps, and a few chosen everyday apps (Affinity, Blip, Helium, Raycast, Shottr). It is optional and includes large installations. On Linux, use the distribution's Docker Engine setup and install project-specific SDKs/tooling as needed. This bootstrap does not reproduce Xcode, simulators, Android system images, signing certificates, or licensed applications; install those for the projects you work on. Android environment paths use the platform convention and respect an existing `ANDROID_HOME`/`JAVA_HOME`.
+This includes Docker (OrbStack, with Colima kept as a fallback during the trial), infrastructure CLIs, mobile tools, media/CAD utilities, developer apps, and a few chosen everyday apps (Affinity, Blip, Helium, Raycast, Shottr). It is optional and includes large installations. On Linux, use the distribution's Docker Engine setup and install project-specific SDKs/tooling as needed. This bootstrap does not reproduce Xcode, simulators, Android system images, signing certificates, or licensed applications; install those for the projects you work on. Android environment paths use the platform convention and respect an existing `ANDROID_HOME`/`JAVA_HOME`.
 
 ## Desktop AI and local integrations
 

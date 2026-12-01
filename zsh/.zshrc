@@ -50,7 +50,7 @@ if [[ "$TERM" != dumb ]] && command -v starship >/dev/null 2>&1; then
   eval "$(starship init zsh)"
 fi
 
-# Docker / Colima completions
+# Docker completions
 [[ -d "$HOME/.zsh/completions" ]] && fpath=("$HOME/.zsh/completions" $fpath)
 autoload -Uz compinit && compinit
 
