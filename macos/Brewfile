@@ -4,7 +4,6 @@ tap "pulumi/tap"
 tap "workos/tap"
 tap "diffusionstudio/tap"
 brew "cocoapods"
-brew "colima" # fallback Docker runtime during the OrbStack trial (Dec 2026)
 brew "ctop"
 brew "dive"
 brew "docker"
