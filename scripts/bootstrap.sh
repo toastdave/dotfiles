@@ -658,6 +658,27 @@ install_platform_gui_apps() {
   return 0
 }
 
+# macOS finds Java through /usr/libexec/java_home, which never looks inside app
+# bundles. Tools started without an interactive shell (Gradle daemons, device
+# hubs over SSH) miss .zshrc's JAVA_HOME, so register Android Studio's bundled
+# runtime where java_home looks, unless a Java runtime is already registered.
+register_android_studio_java() {
+  [ "$(uname -s)" = Darwin ] || return 0
+  local runtime="/Applications/Android Studio.app/Contents/jbr"
+  local link="$HOME/Library/Java/JavaVirtualMachines/android-studio.jdk"
+  [ -d "$runtime/Contents/Home" ] || return 0
+  if [ -L "$link" ] && [ "$link" -ef "$runtime" ]; then
+    record_success "Android Studio Java already registered with macOS"
+  elif /usr/libexec/java_home >/dev/null 2>&1; then
+    record_success "Java runtime already registered with macOS: $(/usr/libexec/java_home)"
+  elif [ -e "$link" ] || [ -L "$link" ]; then
+    record_warning "$link exists but is not Android Studio's Java; leaving it"
+  else
+    mkdir -p "$(dirname "$link")" && ln -s "$runtime" "$link" &&
+      record_success "Registered Android Studio's Java with macOS"
+  fi
+}
+
 report_path_setup() {
   case ":$PATH:" in
     *":$HOME/.local/bin:"*)
@@ -764,6 +785,7 @@ main() {
     install_jetbrainsmono_nerd_font
     install_platform_gui_apps
   fi
+  register_android_studio_java
   required_step "Git defaults" set_git_default_branch
   set_default_shell_to_zsh
   required_step "Stow packages" stow_packages || { print_report; return 1; }

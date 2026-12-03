@@ -140,7 +140,7 @@ brew bundle --file=macos/Brewfile
 open -a OrbStack   # Docker runtime; once, then it starts at login
 ```
 
-This includes Docker (OrbStack), infrastructure CLIs, mobile tools, media/CAD utilities, developer apps, and a few chosen everyday apps (Affinity, Blip, Helium, Raycast, Shottr). It is optional and includes large installations. On Linux, use the distribution's Docker Engine setup and install project-specific SDKs/tooling as needed. This bootstrap does not reproduce Xcode, simulators, Android system images, signing certificates, or licensed applications; install those for the projects you work on. Android environment paths use the platform convention and respect an existing `ANDROID_HOME`/`JAVA_HOME`.
+This includes Docker (OrbStack), infrastructure CLIs, mobile tools, media/CAD utilities, developer apps, and a few chosen everyday apps (Affinity, Blip, Helium, Raycast, Shottr). It is optional and includes large installations. On Linux, use the distribution's Docker Engine setup and install project-specific SDKs/tooling as needed. This bootstrap does not reproduce Xcode, simulators, Android system images, signing certificates, or licensed applications; install those for the projects you work on. Android environment paths use the platform convention and respect an existing `ANDROID_HOME`/`JAVA_HOME`. On macOS, setup also registers Android Studio's bundled Java with macOS when no other Java is registered, so Android tools started outside a terminal (Gradle daemons, simulator hosts over SSH) find it.
 
 ## Desktop AI and local integrations
 

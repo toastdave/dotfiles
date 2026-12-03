@@ -21,6 +21,8 @@ case "$action" in
       resolve_mise_bin || { printf '%s\n' 'mise is not installed' >&2; exit 1; }
       "$MISE_BIN" -C "$HOME" exec -- node "$SCRIPT_DIR/trust-brew.mjs"
       brew bundle install --no-upgrade --file="$DOTFILES_DIR/macos/Brewfile"
+      # The extras install Android Studio after bootstrap's own registration pass.
+      register_android_studio_java
     fi
     ;;
   update)
