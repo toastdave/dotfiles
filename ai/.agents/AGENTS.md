@@ -12,6 +12,7 @@ Prefer simplicity. Everything must earn its place.
   over comments and documentation.
 - Prevent recurring mistakes through architecture, types and
   deterministic checks before adding written rules.
+- Build products that agents can independently run, operate, inspect and reset.
 
 ## Design
 
