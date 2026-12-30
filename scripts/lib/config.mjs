@@ -95,17 +95,6 @@ export class ConfigPlan {
       ? `${old}${old && !old.endsWith('\n') ? '\n' : ''}${old ? '\n' : ''}${block}\n`
       : `${old.slice(0, first)}${block}${old.slice(last + end.length)}`);
   }
-  tomlMcp(path, servers) {
-    let text = this.text(path);
-    const existing = parseTomlConfig(path, text);
-    if (existing.mcp_servers !== undefined && !object(existing.mcp_servers)) throw new Error(`Invalid mcp_servers in ${path}`);
-    for (const [name, config] of Object.entries(servers)) {
-      if (existing.mcp_servers && name in existing.mcp_servers) continue;
-      text += `${text.endsWith('\n') || !text ? '' : '\n'}\n${TOML.stringify({ mcp_servers: { [name]: config } })}`;
-    }
-    parseTomlConfig(path, text);
-    this.set(path, text);
-  }
   apply({ check = false } = {}) {
     const changed = [...this.files].filter(([path, text]) => this.textOnDisk(path) !== text);
     if (check && changed.length) throw new Error(`Rerun setup to reconcile: ${changed.map(([path]) => path).join(', ')}`);

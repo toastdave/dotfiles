@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.agents/hooks/no-kill-by-name.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

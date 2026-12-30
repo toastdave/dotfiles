@@ -14,7 +14,8 @@ const manifest = JSON.parse(readFileSync(join(root, 'ai/skills.json'), 'utf8'));
 const args = new Set(process.argv.slice(2));
 const merge = args.has('--merge') || (existsSync(join(home, '.bashrc')) &&
   readFileSync(join(home, '.bashrc'), 'utf8').includes('# >>> dotfiles omarchy >>>'));
-const valid = ['--link-existing', '--vendors-only', '--resume', '--merge'];
+const withPi = args.has('--with-pi');
+const valid = ['--with-pi', '--link-existing', '--vendors-only', '--resume', '--merge'];
 const sources = [...args].filter(x => x.startsWith('--source=')).map(x => x.slice('--source='.length));
 if (sources.some(source => !manifest.vendors.some(vendor => vendor.source === source))) {
   console.error('Every --source must name a vendor in ai/skills.json');
@@ -53,18 +54,24 @@ function link(source, destination) {
 }
 
 try {
-  // Omarchy retains its own instructions, themes and client settings.
-  if (merge && !args.has('--vendors-only')) {
+  if (!args.has('--vendors-only')) {
     const { ConfigPlan, readJson } = await import('./lib/config.mjs');
-    readSettings = path => readJson(path).value;
-    const { configureClients, configureInstructions } = await import('./setup-omarchy.mjs');
     const plan = new ConfigPlan(home);
-    configureClients(plan);
-    configureInstructions(plan);
+    if (merge) {
+      const { configurePi, configureInstructions } = await import('./setup-omarchy.mjs');
+      readSettings = path => readJson(path).value;
+      if (withPi) configurePi(plan);
+      configureInstructions(plan, withPi);
+    }
+    const hooks = readSettings(join(root, 'ai/.agents/hooks.json'));
+    plan.json(join(home, '.claude/settings.json'), { autoMemoryEnabled: false, ...hooks });
+    plan.json(join(home, '.codex/hooks.json'), hooks);
+    link(join(root, 'ai/.agents/hooks.json'), join(home, '.agents/hooks.json'));
+    link(join(root, 'ai/.agents/hooks/no-kill-by-name.py'), join(home, '.agents/hooks/no-kill-by-name.py'));
     plan.apply();
   }
   const canonical = join(home, '.agents/skills');
-  const targets = ['.claude/skills', '.codex/skills', '.config/opencode/skills', '.pi/agent/skills'];
+  const targets = ['.claude/skills', '.codex/skills', ...(withPi ? ['.pi/agent/skills'] : [])];
   const linkSkill = name => {
     for (const target of targets) link(join(canonical, name), join(home, target, name));
   };
@@ -86,7 +93,7 @@ try {
     if (!merge) {
       link(join(root, 'ai/.agents/AGENTS.md'), join(home, '.agents/AGENTS.md'));
       link(join(home, '.agents/AGENTS.md'), join(home, '.codex/AGENTS.md'));
-      link(join(home, '.agents/AGENTS.md'), join(home, '.pi/agent/AGENTS.md'));
+      if (withPi) link(join(home, '.agents/AGENTS.md'), join(home, '.pi/agent/AGENTS.md'));
       link(join(root, 'ai/.claude/CLAUDE.md'), join(home, '.claude/CLAUDE.md'));
     }
     console.log(`Linked ${names.length} personal skills from ${personal}`);
@@ -112,7 +119,7 @@ try {
       }
       run('npx', ['--yes', `skills@${manifest.skillsCliVersion}`, 'add',
         `https://github.com/${vendor.source}/tree/${vendor.ref}`, '--global',
-        '--skill', ...vendor.skills, '--agent', 'codex', 'claude-code', 'opencode', '--yes']);
+        '--skill', ...vendor.skills, '--agent', 'codex', 'claude-code', '--yes']);
       if (!existsSync(lockPath)) throw new Error(`Skills CLI did not write its installation inventory at ${lockPath}; check the installer output above`);
       const restored = JSON.parse(readFileSync(lockPath, 'utf8')).skills;
       for (const name of vendor.skills) {
@@ -137,7 +144,7 @@ try {
       linkSkill(name);
     }
   }
-  if (!args.has('--vendors-only')) {
+  if (withPi && !args.has('--vendors-only')) {
     const pi = join(home, '.pi/agent');
     mkdirSync(pi, { recursive: true });
     for (const filename of ['settings.json', 'mcp.json']) {
@@ -172,7 +179,7 @@ try {
       }
     }
   }
-  console.log('\nAI skills restored. Authenticate each CLI and restore desktop plugins separately (see README).');
+  console.log('\nAI skills restored. Authenticate clients and configure MCP servers in T3.');
 } catch (error) {
   console.error(`\nAI setup failed: ${error.message}`);
   process.exit(1);

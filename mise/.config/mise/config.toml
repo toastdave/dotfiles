@@ -11,9 +11,7 @@ jq = "latest"
 lazygit = "latest"
 neovim = "latest"
 node = "lts"
-opencode = "latest"
 "npm:agent-browser" = { version = "latest", depends = ["node"] }
-"npm:@earendil-works/pi-coding-agent" = { version = "0.80.10", depends = ["node"] }
 pnpm = "10.33.0"
 python = "3.14.9"
 ripgrep = "latest"

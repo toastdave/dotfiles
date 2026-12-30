@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { ConfigPlan, TOML, readJson, mergePackages } from '../scripts/lib/config.mjs';
-import { configuration, root, toolDefaults } from '../scripts/setup-omarchy.mjs';
+import { configuration, configurePi, root, toolDefaults } from '../scripts/setup-omarchy.mjs';
 
 function fixture(t) {
   const home = mkdtempSync(join(tmpdir(), 'dotfiles-omarchy-'));
@@ -57,37 +57,37 @@ test('existing Omarchy desktop, Bash, credentials, client preferences and MCPs s
   const codex = TOML.parse(read('.codex/config.toml'));
   assert.equal(codex.model, 'my-model');
   assert.equal(codex.mcp_servers.personal.command, 'personal');
-  assert.equal(codex.mcp_servers.railway.command, 'railway');
+  assert.equal(codex.mcp_servers.railway, undefined);
   assert.ok(read('.codex/config.toml').startsWith('# retain comment'));
   const claude = readJson(join(home, '.claude.json')).value;
   assert.equal(claude.private, 'retain');
   assert.equal(claude.mcpServers.personal.command, 'personal');
-  assert.equal(claude.mcpServers.railway.type, 'stdio');
+  assert.equal(claude.mcpServers.railway, undefined);
   assert.ok(read('.claude.json').includes('// keep this comment'));
   const oc = readJson(join(home, '.config/opencode/opencode.jsonc')).value;
   assert.equal(oc.theme, 'omarchy');
-  assert.deepEqual(oc.mcp.railway.command, ['railway', 'mcp']);
+  assert.equal(oc.mcp.railway, undefined);
   assert.ok(read('.config/opencode/opencode.jsonc').includes('// keep theme integration'));
   assert.equal(existsSync(join(home, '.config/opencode/opencode.json')), false);
   const pi = readJson(join(home, '.pi/agent/settings.json')).value;
   assert.equal(pi.theme, 'omarchy');
   assert.equal(pi.defaultModel, 'my-model');
   assert.ok(pi.packages.includes('npm:extra@1'));
-  assert.ok(pi.packages.includes('npm:pi-web-access@0.14.0'));
+  assert.ok(pi.packages.includes('npm:pi-web-access@0.1.0'));
   const shell = execFileSync('bash', ['--noprofile', '--norc', '-c', 'source "$HOME/.bashrc"; source "$HOME/.bashrc"; alias gw; printf "%s" "$OMARCHY_SENTINEL"'], { env: { ...process.env, HOME: home }, encoding: 'utf8' });
   assert.match(shell, /echo existing/);
   assert.match(shell, /retained$/);
   assert.equal(read('.bashrc').split('# >>> dotfiles omarchy >>>').length, 2);
 });
 
-test('invalid JSONC or managed blocks abort all planned changes', t => {
+test('invalid tool configuration or managed blocks abort all planned changes', t => {
   const { home, put, read } = fixture(t);
   put('.bashrc', 'keep bash\n');
-  put('.config/opencode/opencode.json', '{broken');
-  assert.throws(() => configuration(home).apply(), /Invalid JSON/);
+  put('.config/mise/conf.d/10-dotfiles.toml', 'invalid = [');
+  assert.throws(() => configuration(home).apply(), /Invalid TOML/);
   assert.equal(read('.bashrc'), 'keep bash\n');
-  assert.equal(existsSync(join(home, '.config/mise/conf.d/10-dotfiles.toml')), false);
-  put('.config/opencode/opencode.json', '{}');
+  assert.equal(read('.config/mise/conf.d/10-dotfiles.toml'), 'invalid = [');
+  put('.config/mise/conf.d/10-dotfiles.toml', '');
   put('.bashrc', '# >>> dotfiles omarchy >>>\nmissing end\n');
   assert.throws(() => configuration(home).apply(), /Malformed managed block/);
   assert.equal(existsSync(join(home, '.claude.json')), false);
@@ -103,13 +103,13 @@ test('a dangling config symlink is reported without replacing it', t => {
 
 test('malformed credential-bearing TOML reports its location without exposing content', t => {
   const { home, put } = fixture(t);
-  put('.codex/config.toml', 'private_key = DO_NOT_PRINT_THIS\n');
+  put('.config/mise/conf.d/10-dotfiles.toml', 'private_key = DO_NOT_PRINT_THIS\n');
   assert.throws(() => configuration(home).apply(), error => {
-    assert.match(error.message, /Invalid TOML.*config.toml.*line/);
+    assert.match(error.message, /Invalid TOML.*10-dotfiles.toml.*line/);
     assert.equal(error.message.includes('DO_NOT_PRINT_THIS'), false);
     return true;
   });
-  assert.equal(existsSync(join(home,'.config/mise/conf.d/10-dotfiles.toml')), false);
+  assert.equal(existsSync(join(home,'.codex/config.toml')), false);
 });
 
 test('symlinks, permissions, backups and existing named MCP overrides are retained', t => {
@@ -139,10 +139,10 @@ test('Pi package options and unrelated sources survive replacing a declared exte
   ]);
 });
 
-test('client formatting without a trailing newline stays a configuration no-op', t => {
+test('client files remain untouched when reconciling tool declarations', t => {
   const { home, put, read } = fixture(t);
   configuration(home).apply();
-  const client = JSON.stringify(readJson(join(home, '.claude.json')).value, null, 2);
+  const client = JSON.stringify({ keep: true }, null, 2);
   put('.claude.json', client);
   assert.deepEqual(configuration(home).apply(), []);
   configuration(home).apply({ check: true });
@@ -154,26 +154,31 @@ test('client formatting without a trailing newline stays a configuration no-op',
 
 test('a new Pi setup follows the generated Omarchy theme while an existing custom theme survives', t => {
   const { home, put } = fixture(t);
+  const restorePi = () => {
+    const plan = new ConfigPlan(home);
+    configurePi(plan);
+    return plan;
+  };
   const theme = '{"name":"omarchy-system","colors":{}}\n';
   put('.local/state/omarchy/current/theme/pi.json', theme);
-  configuration(home).apply();
+  restorePi().apply();
   assert.equal(readJson(join(home,'.pi/agent/settings.json')).value.theme,'omarchy-system');
   assert.equal(readFileSync(join(home,'.pi/agent/themes/omarchy-system.json'),'utf8'),theme);
   put('.pi/agent/settings.json','{"theme":"my-custom-theme"}\n');
-  configuration(home).apply();
+  restorePi().apply();
   assert.equal(readJson(join(home,'.pi/agent/settings.json')).value.theme,'my-custom-theme');
-  configuration(home).apply({check:true});
+  restorePi().apply({check:true});
 });
 
 test('profile inherits canonical tool versions and uses Omarchy agent names', () => {
   const canonical = TOML.parse(readFileSync(join(root,'mise/.config/mise/config.toml'),'utf8')).tools;
   const tools = toolDefaults();
   assert.deepEqual(tools.codex, canonical.codex);
-  assert.deepEqual(tools.pi, { ...canonical['npm:@earendil-works/pi-coding-agent'], version: 'latest' });
+  for (const name of ['pi', 'npm:@earendil-works/pi-coding-agent', 'opencode']) assert.equal(name in tools, false);
   assert.equal(tools.claude, 'latest');
   assert.equal(tools.railway, 'latest');
   assert.equal('npm:@openai/codex' in tools, false);
   for (const [key, value] of Object.entries(canonical)) {
-    if (!['npm:@earendil-works/pi-coding-agent'].includes(key)) assert.deepEqual(tools[key],value);
+    assert.deepEqual(tools[key],value);
   }
 });

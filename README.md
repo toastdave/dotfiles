@@ -42,7 +42,7 @@ The same tasks are installed globally, so they also work outside the checkout. P
 - Linux system/build packages use apt, dnf, or pacman. Use the distribution updater for OS/desktop upgrades; on Omarchy use `omarchy update`. `mise run update` updates global mise tools without modifying project pins or silently upgrading the OS.
 - A command has one declared owner. Homebrew's own Node/Ruby dependencies may coexist with development runtimes. Setup verifies both native agents before removing obsolete agent CLI casks/npm installs, rebuilds shims, and leaves credentials, conversations and desktop apps alone. Running obsolete npm agent versions are retained until their sessions exit; rerun setup afterward. An active Homebrew agent must be closed before its CLI cask can be removed.
 
-OpenCode configuration is seeded only when both its JSON and JSONC configs are absent; existing local MCPs and preferences survive setup, including `--skip-ai`. Setup ends with doctor checks. Doctor checks executable ownership as well as availability, catches duplicate agent CLI casks, and verifies that global tasks point to this checkout. Existing Omarchy account dispatchers are preserved. Pulling alone does not migrate installations; run setup on each machine. Moving a checkout also requires setup to refresh global task paths.
+Setup ends with doctor checks. Doctor checks executable ownership as well as availability, catches duplicate agent CLI casks, and verifies that global tasks point to this checkout. Existing Omarchy account dispatchers are preserved. Pulling alone does not migrate installations; run setup on each machine. Moving a checkout also requires setup to refresh global task paths.
 
 ## New Linux machine
 
@@ -71,20 +71,20 @@ cd ~/dotfiles
 ./scripts/bootstrap.sh --omarchy
 ```
 
-The bootstrap also detects an existing Omarchy installation automatically. It keeps Omarchy's Bash, prompt, completion, desktop, terminal themes, tmux configuration, Git identity, and agent launchers. It reuses Omarchy's mise installation and native Codex/Claude/OpenCode/Pi tool names, preserving account dispatchers and the normal `omarchy update` path. Native agents, including Codex and Pi, use `latest` by default because Omarchy's launchers select rolling releases. Pi extension versions remain pinned.
+The bootstrap also detects an existing Omarchy installation automatically. It keeps Omarchy's Bash, prompt, completion, desktop, terminal themes, tmux configuration, Git identity, and agent launchers. It reuses Omarchy's mise installation and native Codex and Claude tool names, preserving account dispatchers and the normal `omarchy update` path. Native agent launchers follow rolling releases.
 
 Our runtime defaults are derived from the shared mise manifest and written to `~/.config/mise/conf.d/10-dotfiles.toml`. Existing `~/.config/mise/config.toml` and project tool declarations take precedence, so an existing runtime selection remains authoritative. Additional Linux build dependencies and Railway CLI are installed; the existing Chromium/Chrome is reused for agent-browser, or Chromium is installed if needed. This profile does not install the optional Mac Brewfile applications, mobile SDKs, or desktop plugins.
 
-Setup adds a managed source block to `~/.bashrc` for our Bash shortcuts and optional Android SDK paths. It merges the Railway MCP declaration from `ai/pi/mcp.json` into Codex, Claude, OpenCode (JSON or JSONC), and Pi without replacing existing named servers. Pi keeps its theme, model and other preferences; our extension versions are reconciled while unrelated packages and package-specific options remain intact. Working agreements are added in managed blocks alongside existing client instructions. Modified files have recoverable copies under `~/.local/state/dotfiles/backups/`; comments, permissions, and existing symlinks are retained. No login credentials are copied between machines.
+Setup adds a managed source block to `~/.bashrc` for our Bash shortcuts and optional Android SDK paths. Configure shared MCP servers in T3. Working agreements are added in managed blocks alongside existing client instructions. Modified files have recoverable copies under `~/.local/state/dotfiles/backups/`; comments, permissions, and existing symlinks are retained. No login credentials are copied between machines.
 
-The normal install restores the declared vendor pins and links personal skills from the private skills repository. Existing skills with the same vendor names are backed up before replacement; unrelated skills remain. Reruns resume completed pinned installs. To defer skill downloads and extension installation, use `--skip-ai`, then rerun without it when ready. Open a new Bash terminal after setup and authenticate agents and services individually.
+The normal install restores the declared vendor pins and links personal skills from the private skills repository. Existing skills with the same vendor names are backed up before replacement; unrelated skills remain. Reruns resume completed pinned installs. To defer skill downloads, use `--skip-ai`, then rerun without it when ready. Open a new Bash terminal after setup and authenticate agents and services individually.
 
 ```sh
 # Reconcile after pulling dotfiles updates; safe to rerun.
 ./scripts/bootstrap.sh --omarchy
 # Check configuration, tools, links and installed extension versions.
 mise exec -- node scripts/doctor.mjs --omarchy
-# When skills/extensions were deliberately deferred:
+# When skills were deliberately deferred:
 mise exec -- node scripts/doctor.mjs --omarchy --skip-ai
 ```
 
@@ -102,7 +102,22 @@ mise exec -- node scripts/setup-ai.mjs
 mise exec -- node scripts/doctor.mjs
 ```
 
-The restore script clones personal skills to `~/code/projects/skills` (override with `PERSONAL_SKILLS_DIR`). An existing checkout remains authoritative, including uncommitted work. Upstream skills install through the pinned skills.sh CLI and manifest commit refs into `~/.agents/skills`. Claude, Codex, OpenCode, and Pi share that source through links. Personal skills link to their Git checkout. Global working agreements live in `ai/.agents/AGENTS.md`; Claude imports them and Codex and Pi link to them. Pi’s initial preferences, pinned extensions, and Railway MCP declaration live in `ai/pi/`; existing local preferences are preserved. After Omarchy setup, the restore script detects its managed Bash block and retains additive merging automatically; `--merge` selects that behavior explicitly.
+The restore script clones personal skills to `~/code/projects/skills` (override with `PERSONAL_SKILLS_DIR`). An existing checkout remains authoritative, including uncommitted work. Upstream skills install through the pinned skills.sh CLI and manifest commit refs into `~/.agents/skills`. Claude and Codex share that source through links. Personal skills link to their Git checkout. Claude imports the global agreement from `ai/.agents/AGENTS.md` and Codex links to it. After Omarchy setup, the restore script detects its managed Bash block and retains additive merging automatically; `--merge` selects that behavior explicitly.
+
+Claude defaults to automatic memory off. Shared process guards reject broad process termination in supported shell hooks. Existing hook lists and explicit preferences take precedence. Keep credentials and project history local to each profile.
+
+Pi is optional. To enable it, link the pinned mise fragment on a generic installation or use the existing Pi launcher on Omarchy. Then restore the optional client.
+
+```sh
+# Generic installation only
+mkdir -p ~/.config/mise/conf.d
+ln -s ~/dotfiles/ai/pi/mise.toml ~/.config/mise/conf.d/30-pi.toml
+mise install
+
+# Both platforms
+mise exec -- node scripts/setup-ai.mjs --resume --with-pi
+mise exec -- node scripts/doctor.mjs --with-pi
+```
 
 For an existing machine, normalize links without fetching or changing skill contents:
 
@@ -120,11 +135,11 @@ node scripts/setup-ai.mjs --vendors-only --source=t3dotgg/tstack --resume
 
 The pinned TStack subset supplies PR filing, one supported PR watcher, and attributed GitHub comments. It does not install review councils or automatic merge recipes. Repository commands and integration policy remain authoritative. Superpowers stays excluded from both plugin and skill restoration.
 
-The portable install inputs are in `ai/skills.json`: CLI version, source repositories, exact vendor commits, and skill names. The CLI generates an installed-skill inventory on each machine at `$XDG_STATE_HOME/skills/.skill-lock.json` when `XDG_STATE_HOME` is set, otherwise `~/.agents/.skill-lock.json`. No existing inventory is required for a fresh install. Custom skills are linked before vendor downloads, and each completed vendor source is linked immediately, so a later download failure leaves those skills usable.
+The portable install inputs are in `ai/skills.json`: CLI version, source repositories, exact vendor commits, and skill names. The CLI generates an installed-skill inventory on each machine at `$XDG_STATE_HOME/skills/.skill-lock.json` when `XDG_STATE_HOME` is set, otherwise `~/.agents/.skill-lock.json`. No existing inventory is required for a fresh install. The official Rive skill is pinned here. Its animation companion comes from the personal skills checkout. Install the [Rive CLI](https://rive.app/docs/cli/getting-started) separately and run `rive --version` before authoring. Custom skills are linked before vendor downloads, and each completed vendor source is linked immediately, so a later download failure leaves those skills usable.
 
 Conflicting copies and dead shared-skill links are moved to `~/.local/state/dotfiles/backups/<run>/`. Stow saves conflicting configuration beside its original path with `.bootstrap-backup-*`. Neither script uses `--adopt`, resets a checkout, or commits authentication.
 
-Authenticate Claude, Codex, OpenCode, Pi, GitHub, and infrastructure CLIs on each new machine. Restore SSH keys from your secure backup or generate new ones; set Git identity explicitly:
+Authenticate Claude, Codex, GitHub, and infrastructure CLIs on each new machine. Restore SSH keys from your secure backup or generate new ones; set Git identity explicitly:
 
 ```sh
 git config --global user.name 'Your Name'
@@ -146,13 +161,13 @@ This includes Docker (OrbStack), infrastructure CLIs, mobile tools, media/CAD ut
 
 Desktop plugin state, project trust, computer-use hooks, auth databases, and machine-specific MCP commands remain app-managed/local. Do not copy the entire `~/.codex/config.toml`, `~/.claude`, or other application state into this public repository.
 
-Plugin preferences from `~/.codex/config.toml` and Claude settings are captured in `ai/desktop-plugins.json`. The app-installed inventory can differ; reinstall supported plugins through Codex on each machine. Claude currently enables `figma@claude-plugins-official`. Mac computer-use and iOS/macOS plugins need their platform tools. Remote MCPs need fresh authentication. Pencil's old hardcoded Linux path was removed from shared OpenCode configuration; configure it locally only on machines with Pencil installed. Put private shell customizations in `~/.zshrc.local`.
+Register Mobbin, Railway (`railway mcp local`), and the local image provider once per T3 environment. Use the installed Railway CLI and authenticate locally. Desktop plugins stay under the client that installs them. Put private shell customizations in `~/.zshrc.local`.
 
 ## Maintenance and version policy
 
 - Edit linked configuration in this repository, and edit personal skills in their repository.
 - Commit and push both repositories after reviewing their changes. Runtime caches, logs, credentials, and installed vendor copies stay out of Git.
-- Most mise tools, including Codex CLI, intentionally use `latest`/`lts`; Bun, Python, pnpm, Pi on generic setups, Jujutsu, Rust, Erlang/Elixir, and Linux convenience binaries are pinned. Omarchy keeps its native Pi launcher on `latest`. This restores the declared setup, not a byte-identical copy of every tool. Use project mise configs/lockfiles for project reproducibility.
+- Most mise tools, including Codex CLI, intentionally use `latest`/`lts`; Bun, Python, pnpm, optional Pi on generic setups, Jujutsu, Rust, Erlang/Elixir, and Linux convenience binaries are pinned. Omarchy keeps its native Pi launcher on `latest`. This restores the declared setup, not a byte-identical copy of every tool. Use project mise configs/lockfiles for project reproducibility.
 - Update native agent CLIs with `mise upgrade claude codex`, or use `mise run update`. Omarchy can also update its native launchers through `omarchy update`. Declaring `latest` does not install updates automatically.
 - Update vendor commit refs and skill names in `ai/skills.json` deliberately, then exercise restoration in a disposable home. Vendor revisions can rename skills; the script fails if a declared skill was not installed.
 - `mise self-update` updates mise itself. Then `mise upgrade` updates rolling global tools. Managed agent CLIs update through mise; setup migrates previous Homebrew CLI casks after verifying their native replacements.
