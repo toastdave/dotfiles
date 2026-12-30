@@ -22,8 +22,8 @@ Prefer simplicity. Everything must earn its place.
 ## Validation
 
 - Product quality is the definition of done. Passing checks alone is insufficient.
-- Define success from the original goal before building. Change that
-  standard only with the user's agreement.
+- Define success from the original goal before building. Adapt the
+  approach as you learn. Never redefine success to fit the result.
 - Prove the outcome with direct evidence. Exercise affected workflows
   in the real product and compare the result with the original goal
   and any agreed design.
@@ -36,9 +36,11 @@ Take ownership and work autonomously through completion. Investigate
 uncertainty and make informed decisions. Ask when a consequential
 decision requires the user's judgment or authorization.
 
-Work in isolation. Prefer managed worktrees. Make focused conventional
-commits. Follow the repository's delivery process. Open ready PRs or
-merge when authorized. Clean up after yourself.
+Prefer managed worktrees for independent work. Preserve unrelated
+changes and avoid interfering with concurrent work.
+
+Make focused conventional commits. Follow the repository's delivery
+process. Open ready PRs or merge when authorized. Clean up after yourself.
 
 ## Communication
 
