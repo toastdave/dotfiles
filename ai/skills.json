@@ -5,8 +5,7 @@
     {
       "source": "anthropics/skills",
       "skills": [
-        "frontend-design",
-        "skill-creator"
+        "frontend-design"
       ],
       "ref": "683bc88e56f3e09ba94f7055977f3d3aa499f202"
     },
@@ -33,18 +32,9 @@
     {
       "source": "coreyhaines31/marketingskills",
       "skills": [
-        "copywriting",
-        "seo-audit",
-        "social"
+        "copywriting"
       ],
       "ref": "dda3841f0b294e01e93b1541486beefbfab0915e"
-    },
-    {
-      "source": "diffusionstudio/lottie",
-      "skills": [
-        "text-to-lottie"
-      ],
-      "ref": "3c72912fad543897f90045ed4d355813837927fc"
     },
     {
       "source": "diffusionstudio/skills",
@@ -72,7 +62,6 @@
         "expo-module",
         "expo-native-ui",
         "expo-router",
-        "expo-skill-eval",
         "expo-tailwind-setup",
         "expo-ui",
         "expo-upgrade",
@@ -102,29 +91,11 @@
       "ref": "aed9cfd3277740755f6bfc1155c7aa645403b760"
     },
     {
-      "source": "juliusbrussee/caveman",
-      "skills": [
-        "caveman"
-      ],
-      "ref": "6571943370f7c9d4de1946481177ee7b306cd8e8"
-    },
-    {
       "source": "lottiefiles/motion-design-skill",
       "skills": [
         "motion-design"
       ],
       "ref": "f9a8a041b85185ee4881b3471d3415e939aac772"
-    },
-    {
-      "source": "mattpocock/skills",
-      "skills": [
-        "grill-me",
-        "grill-with-docs",
-        "improve-codebase-architecture",
-        "tdd",
-        "triage"
-      ],
-      "ref": "4588b32ecab9ecc9fc8cc6b6c5e7d675b6004b0d"
     },
     {
       "source": "neondatabase/agent-skills",
@@ -177,13 +148,6 @@
       "ref": "c40002aa6047acaa72e290cdbb22d9b77739d798"
     },
     {
-      "source": "supabase/agent-skills",
-      "skills": [
-        "supabase-postgres-best-practices"
-      ],
-      "ref": "c9be0e931b7930f7d02126d04774d904c381e7d7"
-    },
-    {
       "source": "sveltejs/ai-tools",
       "skills": [
         "svelte-code-writer",
@@ -208,13 +172,6 @@
       "ref": "063bee94c3f4df8453406c830b0a7df0f2860278"
     },
     {
-      "source": "vercel-labs/skills",
-      "skills": [
-        "find-skills"
-      ],
-      "ref": "14cf84aa922cccc7e5b11fee5af9a01b3750fddf"
-    },
-    {
       "source": "workos/skills",
       "skills": [
         "workos",
@@ -223,19 +180,19 @@
       "ref": "d56befc0596bd48ea091082f17a6e7d25bb0aa21"
     },
     {
-      "source": "cloudflare/skills",
-      "ref": "d3113039790f64e052ff80f351190da65e9b7510",
-      "skills": [
-        "sandbox-sdk"
-      ]
-    },
-    {
       "source": "t3dotgg/tstack",
       "ref": "1085050f3baed1ac724caa4a8166145fb2ac88af",
       "skills": [
         "file-pr",
         "babysit-pr",
         "leaving-pr-comments"
+      ]
+    },
+    {
+      "source": "rive-app/skills",
+      "ref": "5f2a8e20c43bb63f470d4cabe259f20eee818f57",
+      "skills": [
+        "rive"
       ]
     }
   ]

@@ -1,0 +1,2 @@
+[tools]
+"npm:@earendil-works/pi-coding-agent" = { version = "0.80.10", depends = ["node"] }

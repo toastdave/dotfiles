@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const targets = ['.agents/skills', '.claude/skills', '.codex/skills', '.config/opencode/skills', '.pi/agent/skills'];
+const targets = ['.agents/skills', '.claude/skills', '.codex/skills'];
 
 test('real skills CLI restores fresh homes, resumes XDG installs and preserves custom skills after vendor failure', { timeout: 180000 }, t => {
   const directory = mkdtempSync(join(tmpdir(), 'dotfiles-skills-restore-'));
@@ -72,7 +72,11 @@ test('real skills CLI restores fresh homes, resumes XDG installs and preserves c
   assert.equal(existsSync(join(home, '.agents/.skill-lock.json')), false);
   linked(home, 'vendor-example');
   linked(home, 'personal-example');
-  result = run(home, state, '--resume');
+  assert.equal(existsSync(join(home, '.pi')), false);
+  assert.equal(existsSync(join(home, '.config/opencode')), false);
+  assert.equal(JSON.parse(readFileSync(join(home, '.claude/settings.json'))).autoMemoryEnabled, false);
+  result = run(home, state, '--resume', '--with-pi');
+  assert.equal(realpathSync(join(home, '.pi/agent/skills/vendor-example')), realpathSync(join(home, '.agents/skills/vendor-example')));
   assert.equal(result.status, 0, result.output);
   assert.match(result.output, /Already restored dotfiles-validation\/skills/);
   // A later source failure must leave both custom skills and completed sources usable.

@@ -57,7 +57,7 @@ bootstrap_omarchy() {
     "$MISE_BIN" -C "$HOME" exec -- node "$SCRIPT_DIR/setup-tooling.mjs" || { print_report; return 1; }
   required_step "Browser runtime" omarchy_browser || { print_report; return 1; }
   if [ "$SKIP_AI" -eq 0 ]; then
-    required_step "Shared skills and Pi extensions" run_cmd "Restore AI skills additively" \
+    required_step "Shared skills" run_cmd "Restore AI skills additively" \
       "$MISE_BIN" -C "$HOME" exec -- node "$SCRIPT_DIR/setup-ai.mjs" --merge --resume || { print_report; return 1; }
   fi
   local doctor_args=(--omarchy)
