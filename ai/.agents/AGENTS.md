@@ -22,8 +22,11 @@ Prefer simplicity. Everything must earn its place.
 ## Validation
 
 - Product quality is the definition of done. Passing checks alone is insufficient.
-- Prove the intended outcome with direct evidence. Exercise affected
-  workflows through the real product and inspect the results.
+- Define success from the original goal before building. Change that
+  standard only with the user's agreement.
+- Prove the outcome with direct evidence. Exercise affected workflows
+  in the real product and compare the result with the original goal
+  and any agreed design.
 - Match verification depth to risk. Avoid redundant work.
 - Write tests that catch meaningful failures and survive refactoring.
 
